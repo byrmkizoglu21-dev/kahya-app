@@ -1,0 +1,58 @@
+name: Build Kahya Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies and initialize Android
+        run: npm install && npx cap add android && npx cap sync android
+
+      - name: Apply Kahya App Icon to Android Mipmaps
+        run: |
+          if [ -f "www/icon-512.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              case "$dir" in
+                *mipmap-anydpi*)
+                  rm -f "$dir"/ic_launcher*.png
+                  ;;
+                *)
+                  cp www/icon-512.png "$dir/ic_launcher.png" 2>/dev/null || true
+                  cp www/icon-512.png "$dir/ic_launcher_round.png" 2>/dev/null || true
+                  cp www/icon-512.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
+                  ;;
+              esac
+            done
+
+            mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+            printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' '<background android:drawable="@mipmap/ic_launcher_foreground"/>' '<foreground android:drawable="@mipmap/ic_launcher_foreground"/>' '</adaptive-icon>' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+            printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' '<background android:drawable="@mipmap/ic_launcher_foreground"/>' '<foreground android:drawable="@mipmap/ic_launcher_foreground"/>' '</adaptive-icon>' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
+
+      - name: Build Debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload Kahya APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kahya-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
