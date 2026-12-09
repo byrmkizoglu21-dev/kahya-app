@@ -1,0 +1,25 @@
+{
+  "name": "kahya-os",
+  "version": "1.0.0",
+  "description": "Kâhya - Kişisel Yapay Zekâ Asistanı ve Yaşam Yöneticisi",
+  "private": true,
+  "scripts": {
+    "sync:android": "npx cap sync android",
+    "sync:ios": "npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/haptics": "^6.0.1",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/preferences": "^6.0.2",
+    "@capacitor/splash-screen": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
